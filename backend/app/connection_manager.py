@@ -56,7 +56,6 @@ class QuanLyKetNoi:
 
             except Exception as loi:
                 print("Lỗi gửi tin nhắn WebSocket:", loi)
-
                 # Xóa kết nối không còn hoạt động
                 self.ngat_ket_noi(ket_noi, ma_phong)
 

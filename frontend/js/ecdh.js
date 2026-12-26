@@ -1,11 +1,4 @@
-// ==========================================
-// CHAT BAO MAT - MODULE TRAO DOI KHOA ECDH
-// ECDH P-256
-// ==========================================
-
-// ==========================================
-// 1. TAO CAP KHOA ECDH
-// ==========================================
+// Tạo cặp khóa ECDH trên đường cong P-256
 export async function taoCapKhoaECDH() {
     return await crypto.subtle.generateKey(
         {
@@ -17,9 +10,7 @@ export async function taoCapKhoaECDH() {
     );
 }
 
-// ==========================================
-// 2. XUAT KHOA CONG KHAI ECDH
-// ==========================================
+// Xuất khóa công khai ECDH sang mảng byte
 export async function xuatKhoaCongKhaiECDH(khoaCongKhai) {
     const duLieu = await crypto.subtle.exportKey(
         "raw",
@@ -29,9 +20,7 @@ export async function xuatKhoaCongKhaiECDH(khoaCongKhai) {
     return Array.from(new Uint8Array(duLieu));
 }
 
-// ==========================================
-// 3. NHAP KHOA CONG KHAI ECDH
-// ==========================================
+// Nhập khóa công khai ECDH từ mảng byte
 export async function nhapKhoaCongKhaiECDH(duLieu) {
     return await crypto.subtle.importKey(
         "raw",
@@ -45,9 +34,7 @@ export async function nhapKhoaCongKhaiECDH(duLieu) {
     );
 }
 
-// ==========================================
-// 4. TAO BI MAT CHUNG ECDH
-// ==========================================
+// Tạo bí mật chung 256-bit bằng ECDH
 export async function taoBiMatChungECDH(
     khoaRieng,
     khoaCongKhaiDoiPhuong

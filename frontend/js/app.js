@@ -409,11 +409,9 @@ async function xuLyGoiTraoDoiKhoa(duLieu) {
         // Reset trang thai bao mat khi nhan mot goi khoa moi
         resetTrangThaiBaoMat("Đang xử lý gói trao đổi khóa từ đối phương...");
 
-        // Truong hop doi phuong ket noi lai ma khong kip nhan peer_disconnected
-        if (laKetNoiLai) {
-            goiTraoDoiCuaMinh = null;
-            daGuiGoiTraoDoiKhoa = false;
-            canLamMoiKhoaECDH = true;
+        // Neu phia minh chua co goi trao doi khoa (vd: vua bi huy sau peer_disconnected) thi tu dong tao va gui lai
+        if (goiTraoDoiCuaMinh === null) {
+            await guiGoiTraoDoiKhoa(canLamMoiKhoaECDH);
         }
 
         // Luu goi trao doi khoa moi
@@ -908,7 +906,7 @@ sendButton.addEventListener(
     guiTinNhan
 );
 
-messageInput.addEventListener("keydown", function(event) {
+messageInput.addEventListener("keydown", function (event) {
     if (event.key === "Enter") {
         guiTinNhan();
     }

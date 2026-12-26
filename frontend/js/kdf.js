@@ -7,7 +7,6 @@
 // 1. SINH KHOA AES-256 BANG HKDF
 // ==========================================
 export async function taoKhoaAES(biMatChung, salt) {
-    // Nhap bi mat chung ECDH lam khoa dau vao HKDF
     const khoaDauVao = await crypto.subtle.importKey(
         "raw",
         biMatChung,
@@ -15,8 +14,6 @@ export async function taoKhoaAES(biMatChung, salt) {
         false,
         ["deriveKey"]
     );
-
-    // Dan xuat khoa AES-256
     return await crypto.subtle.deriveKey(
         {
             name: "HKDF",

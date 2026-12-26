@@ -1,22 +1,15 @@
 
-// ==========================================
-// CHAT BAO MAT - MODULE MA HOA TIN NHAN
-// AES-256-GCM
-// ==========================================
-
-// ==========================================
-// 1. MA HOA TIN NHAN AES-256-GCM
-// ==========================================
+// Mã hóa tin nhắn bằng AES-256-GCM
 export async function maHoaTinNhan(khoaAES, noiDung) {
-    // Tao IV ngau nhien 12 byte cho moi tin nhan
+    // Tạo vector khởi tạo IV ngẫu nhiên 12 byte
     const iv = crypto.getRandomValues(
         new Uint8Array(12)
     );
 
-    // Chuyen noi dung thanh mang byte
+    // Chuyển chuỗi tin nhắn thành mảng byte
     const duLieu = new TextEncoder().encode(noiDung);
 
-    // Ma hoa tin nhan
+    // Mã hóa dữ liệu và gắn thẻ xác thực
     const banMa = await crypto.subtle.encrypt(
         {
             name: "AES-GCM",
@@ -26,18 +19,15 @@ export async function maHoaTinNhan(khoaAES, noiDung) {
         duLieu
     );
 
-    // Tra ve IV va ban ma de gui qua WebSocket
     return {
         iv: Array.from(iv),
         ciphertext: Array.from(new Uint8Array(banMa))
     };
 }
 
-// ==========================================
-// 2. GIAI MA TIN NHAN AES-256-GCM
-// ==========================================
+// Giải mã tin nhắn bằng AES-256-GCM
 export async function giaiMaTinNhan(khoaAES, duLieu) {
-    // Giai ma ban ma
+    // Giải mã bản mã và kiểm tra tính toàn vẹn
     const banRo = await crypto.subtle.decrypt(
         {
             name: "AES-GCM",
@@ -47,6 +37,6 @@ export async function giaiMaTinNhan(khoaAES, duLieu) {
         new Uint8Array(duLieu.ciphertext)
     );
 
-    // Chuyen mang byte thanh chuoi
+    // Chuyển mảng byte thành chuỗi văn bản
     return new TextDecoder().decode(banRo);
 }

@@ -1,17 +1,10 @@
 
- // ==========================================
- // CHAT BAO MAT - MODULE XAC THUC DANH TINH
- // RSA-PSS + SHA-256
- // ==========================================
-
 import {
     xuatKhoaCongKhaiECDH,
     nhapKhoaCongKhaiECDH
 } from "./ecdh.js";
 
-// ==========================================
-// 1. TAO CAP KHOA RSA-PSS
-// ==========================================
+// Tạo cặp khóa định danh RSA-PSS 2048-bit
 export async function taoCapKhoaRSA() {
     return await crypto.subtle.generateKey(
         {
@@ -25,9 +18,7 @@ export async function taoCapKhoaRSA() {
     );
 }
 
-// ==========================================
-// 2. XUAT KHOA CONG KHAI RSA
-// ==========================================
+// Xuất khóa công khai RSA sang mảng byte
 export async function xuatKhoaCongKhaiRSA(khoaCongKhai) {
     const duLieu = await crypto.subtle.exportKey(
         "spki",
@@ -37,9 +28,7 @@ export async function xuatKhoaCongKhaiRSA(khoaCongKhai) {
     return Array.from(new Uint8Array(duLieu));
 }
 
-// ==========================================
-// 3. NHAP KHOA CONG KHAI RSA
-// ==========================================
+// Nhập khóa công khai RSA từ mảng byte
 export async function nhapKhoaCongKhaiRSA(duLieu) {
     return await crypto.subtle.importKey(
         "spki",
@@ -53,9 +42,7 @@ export async function nhapKhoaCongKhaiRSA(duLieu) {
     );
 }
 
-// ==========================================
-// 4. KY DU LIEU BANG RSA-PSS
-// ==========================================
+// Ký số dữ liệu bằng khóa riêng RSA-PSS
 export async function kyDuLieuRSA(khoaRieng, duLieu) {
     return await crypto.subtle.sign(
         {
@@ -67,9 +54,7 @@ export async function kyDuLieuRSA(khoaRieng, duLieu) {
     );
 }
 
-// ==========================================
-// 5. XAC MINH CHU KY RSA-PSS
-// ==========================================
+// Xác minh chữ ký số RSA-PSS bằng khóa công khai
 export async function xacMinhChuKyRSA(
     khoaCongKhai,
     chuKy,
@@ -86,9 +71,7 @@ export async function xacMinhChuKyRSA(
     );
 }
 
-// ==========================================
-// 6. TAO FINGERPRINT KHOA CONG KHAI RSA
-// ==========================================
+// Tạo mã định danh fingerprint từ khóa công khai RSA bằng SHA-256
 export async function taoFingerprintRSA(khoaCongKhaiRSA) {
     const duLieu = await crypto.subtle.exportKey(
         "spki",
@@ -105,9 +88,7 @@ export async function taoFingerprintRSA(khoaCongKhaiRSA) {
         .join(":");
 }
 
-// ==========================================
-// 7. TAO DU LIEU KY
-// ==========================================
+// Chuẩn hóa dữ liệu gói tin để tạo và kiểm tra chữ ký
 function taoDuLieuKy(goiTin) {
     const duLieu = {
         protocol: goiTin.protocol,
@@ -123,31 +104,29 @@ function taoDuLieuKy(goiTin) {
     );
 }
 
-// ==========================================
-// 8. TAO GOI TRAO DOI KHOA CO CHU KY RSA
-// ==========================================
+// Tạo gói trao đổi khóa kèm chữ ký số RSA-PSS
 export async function taoGoiTraoDoiKhoa(
     maPhong,
     maNguoiGui,
     khoaECDH,
     khoaRSA
 ) {
-    // Xuat khoa cong khai ECDH
+    // Xuất khóa công khai ECDH
     const khoaCongKhaiECDH = await xuatKhoaCongKhaiECDH(
         khoaECDH.publicKey
     );
 
-    // Xuat khoa cong khai RSA
+    // Xuất khóa công khai RSA
     const khoaCongKhaiRSA = await xuatKhoaCongKhaiRSA(
         khoaRSA.publicKey
     );
 
-    // Tao nonce ngau nhien
+    // Tạo giá trị ngẫu nhiên nonce 16 byte
     const nonce = Array.from(
         crypto.getRandomValues(new Uint8Array(16))
     );
 
-    // Tao goi trao doi
+    // Tạo gói tin trao đổi khóa
     const goiTin = {
         protocol: "CHAT-E2EE-1",
         roomId: maPhong,
@@ -157,31 +136,29 @@ export async function taoGoiTraoDoiKhoa(
         nonce: nonce
     };
 
-    // Tao du lieu can ky
+    // Tạo dữ liệu cần ký
     const duLieuKy = taoDuLieuKy(goiTin);
 
-    // Ky bang khoa rieng RSA
+    // Ký bằng khóa riêng RSA
     const chuKy = await kyDuLieuRSA(
         khoaRSA.privateKey,
         duLieuKy
     );
 
-    // Them chu ky vao goi tin
+    // Gắn chữ ký vào gói tin
     return {
         ...goiTin,
         signature: Array.from(new Uint8Array(chuKy))
     };
 }
 
-// ==========================================
-// 9. XAC MINH GOI TRAO DOI KHOA
-// ==========================================
+// Xác minh gói trao đổi khóa từ đối phương
 export async function xacMinhGoiTraoDoiKhoa(
     goiTin,
     maPhong,
     fingerprintTinCay
 ) {
-    // Kiem tra cau truc goi tin
+    // Kiểm tra cấu trúc gói tin
     if (
         !goiTin ||
         goiTin.protocol !== "CHAT-E2EE-1" ||
@@ -195,17 +172,17 @@ export async function xacMinhGoiTraoDoiKhoa(
         throw new Error("Goi trao doi khoa khong hop le!");
     }
 
-    // Nhap khoa cong khai RSA
+    // Nhập khóa công khai RSA từ gói tin
     const khoaRSA = await nhapKhoaCongKhaiRSA(
         goiTin.rsaPublicKey
     );
 
-    // Tinh fingerprint RSA nhan duoc
+    // Tính fingerprint của khóa RSA nhận được
     const fingerprintNhanDuoc = await taoFingerprintRSA(
         khoaRSA
     );
 
-    // Doi chieu fingerprint voi gia tri tin cay
+    // Đối chiếu fingerprint với giá trị tin cậy
     if (
         typeof fingerprintTinCay !== "string" ||
         fingerprintNhanDuoc.toLowerCase() !==
@@ -216,10 +193,10 @@ export async function xacMinhGoiTraoDoiKhoa(
         );
     }
 
-    // Tao lai du lieu ky
+    // Tạo lại dữ liệu đã ký
     const duLieuKy = taoDuLieuKy(goiTin);
 
-    // Xac minh chu ky
+    // Xác minh chữ ký RSA-PSS
     const chuKyHopLe = await xacMinhChuKyRSA(
         khoaRSA,
         new Uint8Array(goiTin.signature),
@@ -232,7 +209,7 @@ export async function xacMinhGoiTraoDoiKhoa(
         );
     }
 
-    // Chi nhap khoa ECDH sau khi xac minh thanh cong
+    // Chỉ nhập khóa công khai ECDH sau khi xác minh thành công
     const khoaECDH = await nhapKhoaCongKhaiECDH(
         goiTin.ecdhPublicKey
     );
